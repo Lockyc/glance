@@ -67,17 +67,9 @@ public final class FolderModel {
         url.deletingLastPathComponent().resolvingSymlinksInPath().appendingPathComponent(url.lastPathComponent)
     }
 
-    /// Viewable, non-hidden, non-directory entries in Finder's natural order (`img2` before `img10`).
-    /// Skipping hidden files also drops AppleDouble `._*` companions on NAS/exFAT volumes.
-    /// Entries are rebuilt on the same base as `canonical`: the directory listing reports the
-    /// realpath (`/private/var/…`) while `resolvingSymlinksInPath` strips `/private`.
+    /// `folder`'s own images (as `read` lists them) in Finder's natural order (`img2` before `img10`).
     public static func scan(_ folder: URL) throws -> [URL] {
-        let base = folder.resolvingSymlinksInPath()
-        return try FileManager.default
-            .contentsOfDirectory(at: base, includingPropertiesForKeys: [.isDirectoryKey, .contentTypeKey], options: [.skipsHiddenFiles])
-            .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) != true && ImageTypes.isViewable($0) }
-            .map { base.appendingPathComponent($0.lastPathComponent) }
-            .sorted(by: naturalOrder)
+        try read(folder.resolvingSymlinksInPath()).images.map(\.url).sorted(by: naturalOrder)
     }
 
     /// `folder`'s own non-hidden subfolder names in Finder's natural order — View → Subfolders.
@@ -155,9 +147,11 @@ public final class FolderModel {
         }
     }
 
-    /// One directory: its images (dated) and the names of its subfolders. Entries are rebuilt on
-    /// `dir`, as in `scan`, so they match `canonical`. A symlink reports `isDirectory == false`,
-    /// so symlinked folders are never descended.
+    /// One directory: its viewable images (dated) and the names of its subfolders, hidden entries
+    /// skipped (which also drops AppleDouble `._*` companions on NAS/exFAT volumes). Entries are
+    /// rebuilt on `dir`, so for a resolved `dir` they match `canonical`: the listing reports the
+    /// realpath (`/private/var/…`) while `resolvingSymlinksInPath` strips `/private`. A symlink
+    /// reports `isDirectory == false`, so symlinked folders are never descended.
     static func read(_ dir: URL) throws -> (images: [Entry], folders: [String]) {
         let keys: [URLResourceKey] = [.isDirectoryKey, .contentTypeKey, .creationDateKey, .contentModificationDateKey]
         var images: [Entry] = []
