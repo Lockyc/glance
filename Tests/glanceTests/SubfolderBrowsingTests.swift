@@ -140,6 +140,18 @@ final class SubfolderBrowsingTests: XCTestCase {
         XCTAssertEqual(menu.items.map(\.state), [.on, .off])
     }
 
+    func testSubfoldersMenuReadsTheFrontBrowserWindowWhenAnotherWindowIsInFront() throws {
+        delegate.openURL(root.appendingPathComponent("d.png"))
+        spin { self.names.count == 4 }
+        let settings = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
+        let front = SubfoldersMenu.frontBrowser(in: [settings, try XCTUnwrap(controller.window)])
+        XCTAssertIdentical(front, controller)
+        let menu = NSMenu()
+        SubfoldersMenu.shared.populate(menu, for: front)
+        XCTAssertEqual(menu.items.map(\.title), ["2025", "timeline"])
+        XCTAssertTrue(menu.items.allSatisfy { $0.target === controller }, "the items reach the browser, not the key window's chain")
+    }
+
     func testANewTopLevelFolderJoinsTheSubfoldersMenu() {
         delegate.openURL(root.appendingPathComponent("d.png"))
         spin { self.names.count == 4 }

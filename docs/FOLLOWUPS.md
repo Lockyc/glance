@@ -24,8 +24,6 @@ Deliberately deferred work. Remove an entry when it ships.
 - **Turning Include Subfolders on, then opening a subfolder file before the walk lands**, briefly
   shows only that file: `setScope` leaves `dates` empty, so `select(_:)`'s tree insert drops the
   flat list.
-- **View → Subfolders reads the key window**, so with Settings in front it shows the "turn on"
-  hint instead of the browser window's folders. Fix: fall back to `NSApp.mainWindow`.
 - **A deleted or moved root keeps its last list**: the failed listing is ignored rather than
   emptying the window (same as a flat folder today).
 - **Comparison row labels scroll away horizontally** when many variants overflow the width; only
