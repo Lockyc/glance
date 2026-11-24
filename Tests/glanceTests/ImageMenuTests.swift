@@ -148,6 +148,18 @@ final class ImageMenuTests: XCTestCase {
         XCTAssertEqual(items[0].data(forType: .png), try Data(contentsOf: try XCTUnwrap(controller.model.current)))
     }
 
+    func testCopyingAnEvictedImageLeavesItsBytesInTheCloud() throws {
+        let controller = try controller(["a.png", "b.png", "c.png"])
+        let pasteboard = testPasteboard()
+        controller.pasteboard = pasteboard
+        controller.cloud = EvictedCloud()
+        controller.copy(nil)
+        let items = try XCTUnwrap(pasteboard.pasteboardItems)
+        XCTAssertEqual(items.count, 1)
+        XCTAssertEqual(items[0].string(forType: .fileURL).flatMap(URL.init(string:))?.lastPathComponent, "b.png")
+        XCTAssertNil(items[0].data(forType: .png))
+    }
+
     func testCopyPutsTheGridSelectionOnThePasteboardAsFiles() throws {
         let controller = try controller(["a.png", "b.png", "c.png"])
         let pasteboard = testPasteboard()
@@ -168,5 +180,14 @@ final class ImageMenuTests: XCTestCase {
         let copy = item(#selector(BrowserWindowController.copy(_:)), in: editMenu)
         XCTAssertFalse(controller.validateMenuItem(copy))
         XCTAssertEqual(copy.toolTip, "No image selected")
+    }
+}
+
+/// Every file evicted: reading one would download it.
+private struct EvictedCloud: CloudThumbnailing {
+    func isEvicted(_ url: URL) -> Bool { true }
+    func thumbnail(_ url: URL, maxPixelSize: Int, completion: @escaping (CGImage?) -> Void) -> () -> Void {
+        completion(nil)
+        return {}
     }
 }

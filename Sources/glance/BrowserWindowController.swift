@@ -29,6 +29,9 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
     /// Where Copy writes; tests swap it for a private pasteboard.
     var pasteboard = NSPasteboard.general
 
+    /// Which files Copy leaves in iCloud; tests swap it for a stub.
+    var cloud: any CloudThumbnailing = QuickLookCloudThumbnails()
+
     /// Where Browse Folder sends an image: the app's ordinary open, which lands on its folder's window at that image.
     var browse: (URL) -> Void = { (NSApp.delegate as? AppDelegate)?.openURL($0) }
 
@@ -394,7 +397,7 @@ extension BrowserWindowController {
             NSSound.beep()
             return
         }
-        ImagePasteboard.write(targets, to: pasteboard)
+        ImagePasteboard.write(targets, to: pasteboard, cloud: cloud)
     }
 
     /// File → Edit in Excerpt, or E: several images open there as one series.
