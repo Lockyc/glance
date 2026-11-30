@@ -11,3 +11,7 @@ topics = ["appkit", "image-viewer", "imageio", "macos", "swift", "heic", "photo-
 [[provides]]
 name = "image-viewing"
 summary = "Default macOS viewer for every image type except PDF, with folder navigation and a thumbnail grid"
+
+[fleet]
+exempt      = ["relaunch"]
+exempt_note = "install quits glance and leaves it closed: a glance launched with no files is a modal Open panel that takes focus"
