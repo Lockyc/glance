@@ -28,7 +28,7 @@ enum MainMenu {
         file.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
 
         let edit = submenu(in: main, title: "Edit")
-        edit.addItem(copyItem())
+        copyItems().forEach(edit.addItem)
 
         let view = submenu(in: main, title: "View")
         view.addItem(withTitle: "Toggle Grid", action: #selector(BrowserWindowController.toggleGrid(_:)), keyEquivalent: "g")
@@ -66,9 +66,12 @@ enum MainMenu {
         ]
     }
 
-    /// Edit → Copy, or ⌘C: the image in view or the grid's selection.
-    static func copyItem() -> NSMenuItem {
-        NSMenuItem(title: "Copy", action: #selector(BrowserWindowController.copy(_:)), keyEquivalent: "c")
+    /// Copy (⌘C), the image in view or the grid's selection, and Copy All (⇧⌘C), every image in the window.
+    static func copyItems() -> [NSMenuItem] {
+        [
+            NSMenuItem(title: "Copy", action: #selector(BrowserWindowController.copy(_:)), keyEquivalent: "c"),
+            NSMenuItem(title: "Copy All", action: #selector(BrowserWindowController.copyAll(_:)), keyEquivalent: "C"),
+        ]
     }
 
     /// The right-click menu of the viewer, grid tiles and comparison cells.
@@ -76,7 +79,7 @@ enum MainMenu {
         let menu = NSMenu()
         imageItems().forEach(menu.addItem)
         menu.addItem(.separator())
-        menu.addItem(copyItem())
+        copyItems().forEach(menu.addItem)
         return menu
     }
 

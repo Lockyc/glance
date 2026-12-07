@@ -48,14 +48,15 @@ final class ImageMenuTests: XCTestCase {
     func testTheFileMenuAndTheRightClickMenuCarryTheSameCommands() {
         let actions = [#selector(BrowserWindowController.browseFolder(_:)), #selector(BrowserWindowController.showInFinder(_:)),
                        #selector(BrowserWindowController.editInExcerpt(_:))]
-        XCTAssertEqual(MainMenu.contextMenu().items.compactMap(\.action), actions + [#selector(BrowserWindowController.copy(_:))])
+        let copies = [#selector(BrowserWindowController.copy(_:)), #selector(BrowserWindowController.copyAll(_:))]
+        XCTAssertEqual(MainMenu.contextMenu().items.compactMap(\.action), actions + copies)
         let file = fileMenu
         XCTAssertEqual(item(actions[0], in: file).keyEquivalent, String(UnicodeScalar(NSUpArrowFunctionKey)!))
         XCTAssertEqual(item(actions[1], in: file).keyEquivalent, "r")
         XCTAssertEqual(item(actions[2], in: file).keyEquivalent, "e")
         let click = NSEvent.mouseEvent(with: .rightMouseDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
                                        context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
-        XCTAssertEqual(ViewerView().menu(for: click)?.items.compactMap(\.action), actions + [#selector(BrowserWindowController.copy(_:))])
+        XCTAssertEqual(ViewerView().menu(for: click)?.items.compactMap(\.action), actions + copies)
     }
 
     func testShowInFinderRevealsTheImageInView() throws {
@@ -171,6 +172,40 @@ final class ImageMenuTests: XCTestCase {
         let items = try XCTUnwrap(pasteboard.pasteboardItems)
         XCTAssertEqual(items.compactMap { $0.string(forType: .fileURL).flatMap(URL.init(string:))?.lastPathComponent }, ["a.png", "c.png"])
         XCTAssertNil(items[0].data(forType: .png))
+    }
+
+    func testCopyAllPutsEveryFileInAComparisonOnThePasteboardOnce() throws {
+        let (controller, before, after) = try comparison()
+        let pasteboard = testPasteboard()
+        controller.pasteboard = pasteboard
+        let copyAll = item(#selector(BrowserWindowController.copyAll(_:)), in: editMenu)
+        XCTAssertEqual(copyAll.keyEquivalent, "C")
+        XCTAssertTrue(controller.validateMenuItem(copyAll))
+        controller.copyAll(nil)
+        let items = try XCTUnwrap(pasteboard.pasteboardItems)
+        XCTAssertEqual(items.compactMap { $0.string(forType: .fileURL).flatMap(URL.init(string:)) }, [before, after])
+        XCTAssertNil(items[0].data(forType: .png))
+    }
+
+    func testCopyAllInAFolderWindowCopiesEveryImageInIt() throws {
+        let controller = try controller(["a.png", "b.png", "c.png"])
+        let pasteboard = testPasteboard()
+        controller.pasteboard = pasteboard
+        controller.copyAll(nil)
+        let items = try XCTUnwrap(pasteboard.pasteboardItems)
+        XCTAssertEqual(items.compactMap { $0.string(forType: .fileURL).flatMap(URL.init(string:))?.lastPathComponent },
+                       ["a.png", "b.png", "c.png"])
+    }
+
+    func testDraggingAComparisonsTitleIconCarriesEveryFile() throws {
+        let (controller, before, after) = try comparison()
+        let items = try XCTUnwrap(controller.titleIconDragItems(at: .zero))
+        XCTAssertEqual(items.compactMap { ($0.item as? NSPasteboardItem)?.string(forType: .fileURL).flatMap(URL.init(string:)) },
+                       [before, after])
+    }
+
+    func testDraggingAFolderWindowsTitleIconKeepsTheStandardDrag() throws {
+        XCTAssertNil(try controller(["a.png", "b.png"]).titleIconDragItems(at: .zero))
     }
 
     func testAnEmptyGridSelectionDisablesCopyWithItsReason() throws {

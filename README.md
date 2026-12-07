@@ -67,7 +67,8 @@ just make-default   # optional, as --make-default above
   such as candidates to choose from, the grid wraps into rows with each label over its picture.
   Each set or comparison opens in a new window. A `--link` link is short however many files it
   names, and reopens the same view on this Mac when clicked in a terminal, a note, a doc or a
-  chat; one glance can't read says so.
+  chat; one glance can't read says so. Drag the file icon in a set's or comparison's title bar
+  to take every one of its images into Mail, Finder or any other app at once.
 
   ![glance comparing five image models' renders of Big Buck Bunny, one model per column, one pose per row](docs/screenshots/comparison.png)
 
@@ -92,9 +93,10 @@ just make-default   # optional, as --make-default above
 | Esc | Leave full screen, otherwise thumbnail grid |
 | E or ⌘E | Edit in Excerpt (PNG only) |
 | ⌘C | Copy the image (pastes as the file, or as a picture) |
+| ⇧⌘C | Copy every image in the window |
 | ⌘R | Show in Finder |
 | ⌘↑ | Browse the image's folder (from a set or comparison) |
-| Right-click | Browse Folder, Show in Finder, Edit in Excerpt, Copy |
+| Right-click | Browse Folder, Show in Finder, Edit in Excerpt, Copy, Copy All |
 | 0 / 1 | Fit to window / actual size |
 | + / − | Zoom in / out |
 | Pinch or ⌘-scroll | Zoom about the cursor |
@@ -112,6 +114,7 @@ just make-default   # optional, as --make-default above
 | ⌘-click / ⇧-click | Select several tiles |
 | E or ⌘E | Edit the selected images in Excerpt, as one series (PNG only) |
 | ⌘C | Copy the selected images |
+| ⇧⌘C | Copy every image in the window |
 | ⌘R | Show the selected images in Finder |
 | ⌘↑ | Browse the selected image's folder (from a set or comparison) |
 | Right-click | The same commands, on the clicked tile |

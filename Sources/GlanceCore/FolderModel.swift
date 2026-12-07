@@ -47,6 +47,11 @@ public final class FolderModel {
 
     public var current: URL? { currentIndex.map { files[$0] } }
     public var listing: Listing { Listing(files: files, dates: dates) }
+    /// `files` with each file once, where it first appears: what Copy All and the title-icon drag hand out.
+    public var distinctFiles: [URL] {
+        var seen = Set<URL>()
+        return files.filter { seen.insert($0).inserted }
+    }
 
     /// `files` must already be canonical (as `scan` returns them); `current` is canonicalised here.
     public init(folder: URL, files: [URL], current: URL?, scope: Scope = .flat, dates: [Date] = []) {

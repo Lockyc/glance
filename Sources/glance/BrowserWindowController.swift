@@ -400,6 +400,38 @@ extension BrowserWindowController {
         ImagePasteboard.write(targets, to: pasteboard, cloud: cloud)
     }
 
+    private var copyAllRefusal: String? { model.files.isEmpty ? "No images" : nil }
+
+    /// Edit → Copy All, or ⇧⌘C: every image in the window as files, each once.
+    @objc func copyAll(_ sender: Any?) {
+        guard copyAllRefusal == nil else {
+            NSSound.beep()
+            return
+        }
+        ImagePasteboard.write(model.distinctFiles, to: pasteboard, cloud: cloud)
+    }
+
+    /// What dragging a set's or comparison's title-bar icon carries: every image, each once, stacked from
+    /// `location` (window coordinates). Nil for a folder window, whose icon drags the image in view as usual.
+    func titleIconDragItems(at location: NSPoint) -> [NSDraggingItem]? {
+        guard model.scope == .fixed, !model.files.isEmpty else { return nil }
+        let urls = model.distinctFiles
+        return zip(urls, ImagePasteboard.items(for: urls, cloud: cloud)).enumerated().map { offset, pair in
+            let item = NSDraggingItem(pasteboardWriter: pair.1)
+            let icon = NSWorkspace.shared.icon(forFile: pair.0.path)
+            let step = CGFloat(min(offset, 8)) * 4
+            item.setDraggingFrame(NSRect(x: location.x + step, y: location.y - step, width: 32, height: 32), contents: icon)
+            return item
+        }
+    }
+
+    func window(_ window: NSWindow, shouldDragDocumentWith event: NSEvent, from dragImageLocation: NSPoint,
+                with pasteboard: NSPasteboard) -> Bool {
+        guard let items = titleIconDragItems(at: dragImageLocation), let view = window.contentView else { return true }
+        view.beginDraggingSession(with: items, event: event, source: self)
+        return false
+    }
+
     /// File → Edit in Excerpt, or E: several images open there as one series.
     @objc func editInExcerpt(_ sender: Any?) {
         guard editRefusal == nil else {
@@ -449,6 +481,11 @@ extension BrowserWindowController: NSMenuItemValidation {
             item.toolTip = refusal
             return refusal == nil
         }
+        if item.action == #selector(copyAll(_:)) {
+            let refusal = copyAllRefusal
+            item.toolTip = refusal
+            return refusal == nil
+        }
         if item.action == #selector(browseFolder(_:)) {
             item.title = browseFolderName.map { "Browse “\($0)”" } ?? "Browse Folder"
             let refusal = browseRefusal
@@ -472,5 +509,12 @@ extension BrowserWindowController: NSMenuItemValidation {
             break
         }
         return true
+    }
+}
+
+extension BrowserWindowController: NSDraggingSource {
+    /// The title-icon drag copies: the files stay where they are.
+    func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
+        context == .outsideApplication ? .copy : []
     }
 }

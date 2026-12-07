@@ -18,8 +18,13 @@ enum ImagePasteboard {
         return item
     }
 
+    /// One item per file, with bytes only for a lone image.
+    static func items(for urls: [URL], cloud: any CloudThumbnailing) -> [NSPasteboardItem] {
+        urls.map { item(for: $0, withData: urls.count == 1, cloud: cloud) }
+    }
+
     static func write(_ urls: [URL], to pasteboard: NSPasteboard, cloud: any CloudThumbnailing) {
         pasteboard.clearContents()
-        pasteboard.writeObjects(urls.map { item(for: $0, withData: urls.count == 1, cloud: cloud) })
+        pasteboard.writeObjects(items(for: urls, cloud: cloud))
     }
 }

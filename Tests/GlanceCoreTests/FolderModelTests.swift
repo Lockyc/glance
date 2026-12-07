@@ -17,6 +17,13 @@ final class FolderModelTests: XCTestCase {
         XCTAssertEqual(try FolderModel.scan(dir).map(\.lastPathComponent), ["img2.JPG", "img10.jpg", "raw.cr3", "vector.svg"])
     }
 
+    func testDistinctFilesListsAFileInSeveralSlotsOnceInFirstOrder() {
+        let dir = URL(fileURLWithPath: "/tmp/x")
+        let a = dir.appendingPathComponent("a.png"), b = dir.appendingPathComponent("b.png")
+        let model = FolderModel(folder: dir, files: [b, a, b, a], current: nil, scope: .fixed)
+        XCTAssertEqual(model.distinctFiles, [b, a])
+    }
+
     func testLoadStartsAtGivenFile() throws {
         let m = try model(["a.jpg", "b.jpg", "c.jpg"], current: "b.jpg")
         XCTAssertEqual(m.currentIndex, 1)
