@@ -9,9 +9,11 @@ info_plist := "Resources/Info.plist"
 default:
     @if command -v perl >/dev/null 2>&1; then just --color always --list | perl -CS -Mutf8 -lpe 'BEGIN{($w)=`stty size 2>/dev/null </dev/tty`=~/ (\d+)/; $w||=100; $col=(-t STDOUT && !exists $ENV{NO_COLOR})} s/\e\[[0-9;]*m//g unless $col; (my $v=$_)=~s/\e\[[0-9;]*m//g; if(length($v)>$w){my($o,$n)=("",0); while(length && $n<$w-1){ if($col && s/^(\e\[[0-9;]*m)//){$o.=$1}else{s/^(.)//;$o.=$1;$n++} } $_=$o."…".($col?"\e[0m":"")}'; else just --list; fi
 
-# Non-mutating pre-merge gate: the unit tests
+# Non-mutating pre-merge gate: shellcheck, no early-exit reader on a pipe, the unit tests
 [group("check")]
 gate: test
+    shellcheck install.sh .githooks/pre-push
+    @! grep -n '[|] grep -q' justfile || { echo "justfile: grep -q on a pipe can drop a match under pipefail; test the output instead"; exit 1; }
 
 # Run the unit tests
 [group("check")]
