@@ -9,30 +9,16 @@ links:
 
 Deliberately deferred work. Remove an entry when it ships.
 
-- **RAW at actual size shows the embedded preview.** `ImageDecoder` takes a RAW's embedded JPEG
-  when it is at least half the requested size, including for zoom upgrades, so a camera whose
-  preview is under full size looks soft at 100%. Fix: skip the embedded preview for upgrades.
+- **RAW at actual size shows the embedded preview.** `ImageDecoder` takes a RAW's embedded JPEG when it is at least half the requested size, including for zoom upgrades, so a camera whose preview is under full size looks soft at 100%. Fix: skip the embedded preview for upgrades.
 - **Unreadable folder** reads "No images in this folder" instead of saying it can't be read.
 - **An explicitly opened non-image file** drops out of the list at the next folder scan.
 - **Animated images keep animating** while the grid is shown or the window is minimised.
 - **The thumbnail disk cache is never pruned** (`~/Library/Caches/glance/thumbnails`).
-- **Turning Include Subfolders off forgets the root's exclusions**, so off-then-on brings
-  `timeline/`-style folders back. Fix: an `enabled` flag on `SubfolderRoots.Root`, with Settings
-  showing disabled roots. Unlock: toggling a root off and on becoming a habit.
-- **Opening a subfolder before the root's first walk lands** (or an empty subfolder) shows the
-  tree's oldest image: `land(at:)` finds nothing and is not retried when the walk arrives.
-- **Turning Include Subfolders on, then opening a subfolder file before the walk lands**, briefly
-  shows only that file: `setScope` leaves `dates` empty, so `select(_:)`'s tree insert drops the
-  flat list.
-- **A deleted or moved root keeps its last list**: the failed listing is ignored rather than
-  emptying the window (same as a flat folder today).
-- **Comparison row labels scroll away horizontally** when many variants overflow the width; only
-  the header is pinned. Fix: pin the label column like the header.
-- **Possible spurious horizontal scroller with always-visible scrollbars** in the comparison
-  grid: it sizes its cells before the scrollers appear. Fix: size cells against the content width
-  with scrollers shown.
-- **The comparison viewer prefetches in list order, not 2D**, so ↑/↓ and the row wrap may decode
-  cold. Fix: focus `DecodeCache` on the cell's 2D neighbours.
-- **The cold-launch Open-panel guard (`isDefaultLaunch`) is untested against a real cold launch by
-  URL** or a launch that restores saved state. Fix, if it misfires: set a flag in
-  `application(_:open:)` instead.
+- **Turning Include Subfolders off forgets the root's exclusions**, so off-then-on brings `timeline/`-style folders back. Fix: an `enabled` flag on `SubfolderRoots.Root`, with Settings showing disabled roots. Unlock: toggling a root off and on becoming a habit.
+- **Opening a subfolder before the root's first walk lands** (or an empty subfolder) shows the tree's oldest image: `land(at:)` finds nothing and is not retried when the walk arrives.
+- **Turning Include Subfolders on, then opening a subfolder file before the walk lands**, briefly shows only that file: `setScope` leaves `dates` empty, so `select(_:)`'s tree insert drops the flat list.
+- **A deleted or moved root keeps its last list**: the failed listing is ignored rather than emptying the window (same as a flat folder today).
+- **Comparison row labels scroll away horizontally** when many variants overflow the width; only the header is pinned. Fix: pin the label column like the header.
+- **Possible spurious horizontal scroller with always-visible scrollbars** in the comparison grid: it sizes its cells before the scrollers appear. Fix: size cells against the content width with scrollers shown.
+- **The comparison viewer prefetches in list order, not 2D**, so ↑/↓ and the row wrap may decode cold. Fix: focus `DecodeCache` on the cell's 2D neighbours.
+- **The cold-launch Open-panel guard (`isDefaultLaunch`) is untested against a real cold launch by URL** or a launch that restores saved state. Fix, if it misfires: set a flag in `application(_:open:)` instead.

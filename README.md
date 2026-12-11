@@ -2,15 +2,9 @@
 
 # glance
 
-[![Release](https://img.shields.io/github/v/release/lockyc/glance?sort=semver&label=release)](https://github.com/lockyc/glance/releases/latest)
-![Platform](https://img.shields.io/badge/platform-macOS%2014%2B-555)
-![Swift](https://img.shields.io/badge/swift-6-F05138?logo=swift&logoColor=white)
-[![License](https://img.shields.io/github/license/lockyc/glance)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/lockyc/glance?sort=semver&label=release)](https://github.com/lockyc/glance/releases/latest) ![Platform](https://img.shields.io/badge/platform-macOS%2014%2B-555) ![Swift](https://img.shields.io/badge/swift-6-F05138?logo=swift&logoColor=white) [![License](https://img.shields.io/github/license/lockyc/glance)](LICENSE)
 
-Arrow through a folder of images as fast as the disk allows. Open any image and ←/→ steps
-through the rest of its folder; G swaps in a thumbnail grid for jumping around. Turn on Include
-Subfolders and years of screenshots become one stream, oldest first. Hand it labelled groups of
-files and it lays them out side by side for comparing. If you've used Xee, it's the same idea.
+Arrow through a folder of images as fast as the disk allows. Open any image and ←/→ steps through the rest of its folder; G swaps in a thumbnail grid for jumping around. Turn on Include Subfolders and years of screenshots become one stream, oldest first. Hand it labelled groups of files and it lays them out side by side for comparing. If you've used Xee, it's the same idea.
 
 ![glance showing the Carina Nebula, image 5 of 24 in its folder](docs/screenshots/viewer.png)
 
@@ -21,13 +15,9 @@ curl -fsSL https://raw.githubusercontent.com/lockyc/glance/main/install.sh | bas
 glance --make-default   # optional: the default viewer for every image type except PDF
 ```
 
-Needs macOS 14 or later. The installer downloads the latest release, checks that it is signed by
-glance's developer and notarized by Apple, installs `/Applications/glance.app` and links the
-`glance` command into `~/.local/bin`, which must be on your PATH. glance then updates itself: it
-checks daily, and **glance → Check for Updates…** checks now.
+Needs macOS 14 or later. The installer downloads the latest release, checks that it is signed by glance's developer and notarized by Apple, installs `/Applications/glance.app` and links the `glance` command into `~/.local/bin`, which must be on your PATH. glance then updates itself: it checks daily, and **glance → Check for Updates…** checks now.
 
-To build from source instead (needs the Xcode command-line tools with Swift 6, and
-[`just`](https://github.com/casey/just)):
+To build from source instead (needs the Xcode command-line tools with Swift 6, and [`just`](https://github.com/casey/just)):
 
 ```bash
 git clone https://github.com/lockyc/glance && cd glance
@@ -37,19 +27,12 @@ just make-default   # optional, as --make-default above
 
 ## Features
 
-- **The viewer.** Opening a file shows it in its folder; ←/→ step through the rest, wrapping at
-  the ends. Zoom about the cursor with a pinch or ⌘-scroll, and drag a fitted image out to
-  another app.
-- **The grid.** Opening a folder, or dropping one on the Dock icon, opens a full-window
-  thumbnail grid; hovering a tile shows it enlarged. Select several tiles to copy them, show them
-  in Finder or edit them together.
+- **The viewer.** Opening a file shows it in its folder; ←/→ step through the rest, wrapping at the ends. Zoom about the cursor with a pinch or ⌘-scroll, and drag a fitted image out to another app.
+- **The grid.** Opening a folder, or dropping one on the Dock icon, opens a full-window thumbnail grid; hovering a tile shows it enlarged. Select several tiles to copy them, show them in Finder or edit them together.
 
   ![glance's thumbnail grid, with the hovered Hourglass Nebula enlarged](docs/screenshots/grid.png)
 
-- **Subfolders.** **View → Include Subfolders** turns a folder and everything under it into one
-  stream, oldest first, with month headers in the grid. Opening any file inside it opens the
-  whole tree at that file. Exclude individual subfolders from **View → Subfolders** or
-  **glance → Settings…**.
+- **Subfolders.** **View → Include Subfolders** turns a folder and everything under it into one stream, oldest first, with month headers in the grid. Opening any file inside it opens the whole tree at that file. Exclude individual subfolders from **View → Subfolders** or **glance → Settings…**.
 - **Sets and comparisons** — from the command line:
 
   ```bash
@@ -60,25 +43,14 @@ just make-default   # optional, as --make-default above
   glance --link <any of the above>                 # print a glance:// link instead of opening
   ```
 
-  A set is the files you name, in that order. A comparison makes each `--variant` a column and
-  each of its files a row, so the first file of every variant sits on the first row. Opening a
-  cell keeps every variant's label along the top and every shot down the left, with a map of the
-  grid in the corner; click a label or a map cell to jump there. When every variant has one file,
-  such as candidates to choose from, the grid wraps into rows with each label over its picture.
-  Each set or comparison opens in a new window. A `--link` link is short however many files it
-  names, and reopens the same view on this Mac when clicked in a terminal, a note, a doc or a
-  chat; one glance can't read says so. Drag the file icon in a set's or comparison's title bar
-  to take every one of its images into Mail, Finder or any other app at once.
+  A set is the files you name, in that order. A comparison makes each `--variant` a column and each of its files a row, so the first file of every variant sits on the first row. Opening a cell keeps every variant's label along the top and every shot down the left, with a map of the grid in the corner; click a label or a map cell to jump there. When every variant has one file, such as candidates to choose from, the grid wraps into rows with each label over its picture. Each set or comparison opens in a new window. A `--link` link is short however many files it names, and reopens the same view on this Mac when clicked in a terminal, a note, a doc or a chat; one glance can't read says so. Drag the file icon in a set's or comparison's title bar to take every one of its images into Mail, Finder or any other app at once.
 
   ![glance comparing five image models' renders of Big Buck Bunny, one model per column, one pose per row](docs/screenshots/comparison.png)
 
   <sub>Model renders adapted from Big Buck Bunny © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).</sub>
 
-- **Formats.** Everything ImageIO decodes — JPEG, PNG, HEIC/HEIF, WebP, AVIF, JPEG XL, TIFF, BMP,
-  GIF, ICO, ICNS, PSD, OpenEXR, TGA and camera RAW (CR2, CR3, NEF, ARW, RAF, ORF, DNG and more) —
-  plus SVG. Animated GIF, WebP and APNG play.
-- **Edit in [Excerpt](https://github.com/lockyc/excerpt)** (E): hands the PNG in view, or the
-  grid's selection as one series, to the screenshot editor.
+- **Formats.** Everything ImageIO decodes — JPEG, PNG, HEIC/HEIF, WebP, AVIF, JPEG XL, TIFF, BMP, GIF, ICO, ICNS, PSD, OpenEXR, TGA and camera RAW (CR2, CR3, NEF, ARW, RAF, ORF, DNG and more) — plus SVG. Animated GIF, WebP and APNG play.
+- **Edit in [Excerpt](https://github.com/lockyc/excerpt)** (E): hands the PNG in view, or the grid's selection as one series, to the screenshot editor.
 
 ### Keys
 
@@ -137,8 +109,7 @@ just make-default   # optional, as --make-default above
 
 ## Limits
 
-PDFs stay with Preview. A file that won't decode shows "Can't open" in its place, and navigation
-carries on. A set is never rescanned, and Include Subfolders doesn't apply to it.
+PDFs stay with Preview. A file that won't decode shows "Can't open" in its place, and navigation carries on. A set is never rescanned, and Include Subfolders doesn't apply to it.
 
 ## Status
 
@@ -146,8 +117,7 @@ In use, `0.x`. What's next: [docs/FOLLOWUPS.md](docs/FOLLOWUPS.md).
 
 ## Related
 
-- [Excerpt](https://github.com/lockyc/excerpt) — the screenshot tool; press E in glance to edit
-  the PNG in view.
+- [Excerpt](https://github.com/lockyc/excerpt) — the screenshot tool; press E in glance to edit the PNG in view.
 
 ## Development
 
