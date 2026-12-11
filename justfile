@@ -113,7 +113,7 @@ install: bundle
     rm -rf /Applications/glance.app
     cp -R "{{app}}" /Applications/glance.app
     # the commit this build came from: lets the maintainer's release tooling tell whether a later release is newer before replacing it
-    xattr -w com.lockyc.build-commit "$(git rev-parse HEAD)$(git status --porcelain | grep -q . && echo -dirty)" /Applications/glance.app
+    xattr -w com.lockyc.build-commit "$(git rev-parse HEAD)$([ -n "$(git status --porcelain)" ] && echo -dirty)" /Applications/glance.app
     /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/glance.app
     mkdir -p ~/.local/bin && ln -sf /Applications/glance.app/Contents/MacOS/glance ~/.local/bin/glance
 
