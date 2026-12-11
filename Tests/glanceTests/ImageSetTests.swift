@@ -47,6 +47,12 @@ final class ImageSetTests: XCTestCase {
         XCTAssertFalse(controller.isRoot)
         let item = NSMenuItem(title: "", action: #selector(BrowserWindowController.toggleSubfolders(_:)), keyEquivalent: "")
         XCTAssertFalse(controller.validateMenuItem(item))
+        XCTAssertEqual(item.toolTip, "A set or comparison shows only its own files")
+
+        // The Subfolders menu says why, never advice a set can't follow.
+        let menu = NSMenu()
+        SubfoldersMenu().populate(menu, for: controller)
+        XCTAssertEqual(menu.items.map(\.title), ["A set or comparison has no subfolders"])
     }
 
     func testMenuItemDisabledOutsideComparisons() {
@@ -57,6 +63,7 @@ final class ImageSetTests: XCTestCase {
         XCTAssertNil(controller.context)
         let item = NSMenuItem(title: "", action: #selector(BrowserWindowController.toggleComparisonContext(_:)), keyEquivalent: "")
         XCTAssertFalse(controller.validateMenuItem(item))
+        XCTAssertEqual(item.toolTip, "Only a comparison has context")
     }
 
     func testAnEmptySetReadsAsEmptyNotLoading() {

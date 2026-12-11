@@ -19,7 +19,9 @@ final class SubfoldersMenu: NSObject, NSMenuDelegate {
     func populate(_ menu: NSMenu, for controller: BrowserWindowController?) {
         menu.removeAllItems()
         guard let controller, controller.isRoot else {
-            menu.addItem(disabled("Turn on Include Subfolders to choose folders"))
+            menu.addItem(disabled(controller?.isFixedScope == true
+                ? "A set or comparison has no subfolders"
+                : "Turn on Include Subfolders to choose folders"))
             return
         }
         let names = controller.subfolders()

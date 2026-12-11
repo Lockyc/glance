@@ -206,6 +206,11 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
         return false
     }
 
+    /// Why the subfolder items are off in a set or comparison window.
+    static let fixedScopeReason = "A set or comparison shows only its own files"
+    /// Whether this window shows a set or comparison, which has no subfolders.
+    var isFixedScope: Bool { model.scope == .fixed }
+
     /// A folder or tree is watched to relist it; a set or comparison only watches its files' folders
     /// for re-saves, and is never relisted.
     private func watch() {
@@ -493,11 +498,16 @@ extension BrowserWindowController: NSMenuItemValidation {
             return refusal == nil
         }
         if model.scope == .fixed, item.action == #selector(toggleSubfolders(_:)) || item.action == #selector(toggleExcludedSubfolder(_:)) {
+            item.toolTip = Self.fixedScopeReason
             return false
         }
         switch item.action {
         case #selector(toggleComparisonContext(_:)):
-            guard comparison != nil else { return false }
+            guard comparison != nil else {
+                item.toolTip = "Only a comparison has context"
+                return false
+            }
+            item.toolTip = nil
             item.state = Self.showsContext ? .on : .off
         case #selector(toggleSubfolders(_:)):
             item.state = isRoot ? .on : .off
