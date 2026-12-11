@@ -63,9 +63,12 @@ public final class ThumbnailService {
         // URL caches resource values per instance; a stale mtime would serve a stale thumbnail.
         var url = url
         url.removeAllCachedResourceValues()
-        guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
-              let modified = values.contentModificationDate
-        else { return .done(.failure(.unreadable)) }
+        let values: URLResourceValues
+        do { values = try url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]) } catch {
+            Log.thumbnails.error("\(url.lastPathComponent, privacy: .private) attributes unreadable: \(String(describing: error), privacy: .public)")
+            return .done(.failure(.missing))
+        }
+        guard let modified = values.contentModificationDate else { return .done(.failure(.missing)) }
         let key = Self.cacheKey(path: url.path, modified: modified, size: values.fileSize ?? 0, pixelSize: pixelSize)
         if let hit = memory.object(forKey: key as NSString) { return .done(.success(hit)) }
 

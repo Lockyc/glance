@@ -66,11 +66,11 @@ final class ImageDecoderTests: XCTestCase {
     func testCorruptZeroByteAndTruncatedFilesFailCleanly() throws {
         let zero = dir.appendingPathComponent("zero.png")
         FileManager.default.createFile(atPath: zero.path, contents: Data())
-        XCTAssertEqual(decoder.decode(zero, maxPixelSize: 100).failureValue, .unreadable)
+        XCTAssertEqual(decoder.decode(zero, maxPixelSize: 100).failureValue, .notAnImage)
 
         let garbage = dir.appendingPathComponent("garbage.jpg")
         FileManager.default.createFile(atPath: garbage.path, contents: Data((0..<4096).map { UInt8($0 % 251) }))
-        XCTAssertEqual(decoder.decode(garbage, maxPixelSize: 100).failureValue, .unreadable)
+        XCTAssertEqual(decoder.decode(garbage, maxPixelSize: 100).failureValue, .notAnImage)
 
         let full = dir.appendingPathComponent("full.jpg")
         Fixtures.write(Fixtures.testImage(width: 400, height: 300), to: full, type: .jpeg)
@@ -81,9 +81,22 @@ final class ImageDecoderTests: XCTestCase {
 
         let badSVG = dir.appendingPathComponent("bad.svg")
         try "<svg".write(to: badSVG, atomically: true, encoding: .utf8)
-        XCTAssertEqual(decoder.decode(badSVG, maxPixelSize: 100).failureValue, .unreadable)
+        XCTAssertEqual(decoder.decode(badSVG, maxPixelSize: 100).failureValue, .notAnImage)
 
-        XCTAssertEqual(decoder.decode(dir.appendingPathComponent("missing.jpg"), maxPixelSize: 100).failureValue, .unreadable)
+        XCTAssertEqual(decoder.decode(dir.appendingPathComponent("missing.jpg"), maxPixelSize: 100).failureValue, .missing)
+    }
+
+    /// Each failure keeps its cause for the log, so "Can't open" can be told apart afterwards.
+    func testAFailedDecodeCarriesItsCause() throws {
+        let locked = dir.appendingPathComponent("locked.png")
+        Fixtures.write(Fixtures.testImage(width: 40, height: 30), to: locked, type: .png)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: locked.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: locked.path) }
+        XCTAssertEqual(decoder.decode(locked, maxPixelSize: 100).failureValue, .missing)
+
+        let text = dir.appendingPathComponent("note.png")
+        try "not an image".write(to: text, atomically: true, encoding: .utf8)
+        XCTAssertEqual(decoder.decode(text, maxPixelSize: 100).failureValue, .notAnImage)
     }
 }
 

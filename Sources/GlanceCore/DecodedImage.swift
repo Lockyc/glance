@@ -20,8 +20,16 @@ public struct DecodedImage {
     }
 }
 
+/// Why a file didn't decode. The viewer says "Can't open" for each; the cause reaches the log.
 public enum DecodeError: Error, Equatable {
-    case unreadable
+    /// No file there, or its attributes can't be read (permission, an iCloud fetch error).
+    case missing
+    /// The file isn't an image ImageIO or AppKit can read: corrupt bytes or an unsupported type.
+    case notAnImage
+    /// The image declares no width or height.
+    case emptySize
+    /// The image read, but drawing it at the size asked failed.
+    case renderFailed
 }
 
 public protocol ImageDecoding {

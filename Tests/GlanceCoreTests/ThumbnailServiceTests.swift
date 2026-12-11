@@ -143,7 +143,7 @@ final class ThumbnailServiceTests: XCTestCase {
     func testFailuresAreNotCachedToDisk() {
         let url = images.appendingPathComponent("bad.jpg")
         FileManager.default.createFile(atPath: url.path, contents: Data("nope".utf8))
-        XCTAssertEqual(thumbnail(ThumbnailService(cacheDirectory: cache), url, 100).failureValue, .unreadable)
+        XCTAssertEqual(thumbnail(ThumbnailService(cacheDirectory: cache), url, 100).failureValue, .notAnImage)
         XCTAssertEqual(cacheFiles().count, 0)
     }
 }

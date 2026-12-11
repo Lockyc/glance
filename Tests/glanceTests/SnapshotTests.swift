@@ -228,13 +228,13 @@ final class SnapshotTests: XCTestCase {
 
 /// Fails every file at once, so each cell shows the can't-open glyph.
 private final class FailingDecoder: ImageDecoding {
-    func decode(_ url: URL, maxPixelSize: Int) -> Result<DecodedImage, DecodeError> { .failure(.unreadable) }
+    func decode(_ url: URL, maxPixelSize: Int) -> Result<DecodedImage, DecodeError> { .failure(.notAnImage) }
 }
 
 /// Never delivers within a snapshot's lifetime, so the cells stay loading.
 private final class StalledDecoder: ImageDecoding {
     func decode(_ url: URL, maxPixelSize: Int) -> Result<DecodedImage, DecodeError> {
         Thread.sleep(forTimeInterval: 2)
-        return .failure(.unreadable)
+        return .failure(.notAnImage)
     }
 }

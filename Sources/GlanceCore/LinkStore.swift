@@ -38,8 +38,16 @@ public struct LinkStore {
         guard url.scheme == "glance", url.host == "open" else { return nil }
         guard let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?
             .queryItems?.first(where: { $0.name == "id" })?.value else { return LaunchRequest(url: url) }
-        guard id.allSatisfy(\.isHexDigit), let data = try? Data(contentsOf: file(id)) else { return nil }
-        return try? JSONDecoder().decode(LaunchRequest.self, from: data)
+        guard id.allSatisfy(\.isHexDigit) else {
+            Log.links.error("link id isn't hex")
+            return nil
+        }
+        do {
+            return try JSONDecoder().decode(LaunchRequest.self, from: Data(contentsOf: file(id)))
+        } catch {
+            Log.links.error("link \(id, privacy: .public) unreadable: \(String(describing: error), privacy: .public)")
+            return nil
+        }
     }
 
     private func file(_ id: String) -> URL {

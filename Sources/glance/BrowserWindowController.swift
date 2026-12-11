@@ -254,7 +254,10 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
             if let dirs, case .tree(let excluded) = scope {
                 listing = FolderModel.relist(snapshot, root: folder, excluded: excluded, changed: dirs)
             } else {
-                listing = try? FolderModel.listing(folder, scope: scope, including: keep)
+                do { listing = try FolderModel.listing(folder, scope: scope, including: keep) } catch {
+                    Log.listing.error("\(folder.lastPathComponent, privacy: .private) didn't list: \(String(describing: error), privacy: .public)")
+                    listing = nil
+                }
             }
             let folders = readFolders ? FolderModel.subfolders(of: folder) : nil
             DispatchQueue.main.async {
@@ -346,6 +349,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func handle(_ command: ViewerCommand) {
+        Log.usage.info("command \(String(describing: command), privacy: .public)")
         let fullScreen = window?.styleMask.contains(.fullScreen) == true
         switch command {
         case .next: comparison == nil ? model.move(by: 1) : step(.right)

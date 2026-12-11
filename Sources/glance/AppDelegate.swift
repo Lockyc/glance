@@ -34,9 +34,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for url in urls {
             guard url.scheme == "glance" else { openURL(url); continue }
             switch LinkStore.standard.request(for: url) {
-            case .set(let files): openSet(files)
-            case .comparison(let variants): openComparison(Comparison(variants: variants))
-            case .folder(let folder): openURL(folder)
+            case .set(let files):
+                Log.usage.info("open link: set of \(files.count)")
+                openSet(files)
+            case .comparison(let variants):
+                Log.usage.info("open link: comparison of \(variants.count) variants")
+                openComparison(Comparison(variants: variants))
+            case .folder(let folder):
+                Log.usage.info("open link: folder")
+                openURL(folder)
             case nil: reportUnreadableLink()
             }
         }
@@ -113,6 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// has a window reuses it.
     func openURL(_ url: URL) {
         let isFolder = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+        Log.usage.info("open \(isFolder ? "folder" : "image", privacy: .public)")
         let opened = (isFolder ? url : url.deletingLastPathComponent()).resolvingSymlinksInPath()
         let root = roots.root(covering: isFolder ? opened : FolderModel.canonical(url))
         let folder = root?.url.resolvingSymlinksInPath() ?? opened
