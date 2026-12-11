@@ -52,6 +52,8 @@ thin. Anything testable without a window belongs in `GlanceCore`.
 
 ## Branches and releases
 
+Every release reads `docs/release-queue.md` first and runs each entry it makes due.
+
 `main` + `dev`. All work commits to `dev` and is pushed immediately; `main` advances only by a
 fast-forward to `dev` at release. `VERSION` is the single version source; tags are
 `v<VERSION>`, each with a GitHub release carrying notes.
