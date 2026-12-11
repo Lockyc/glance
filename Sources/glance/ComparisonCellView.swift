@@ -5,26 +5,16 @@ import GlanceCore
 /// thumbnail arrives, or a muted fill when the variant has no file for this shot, so every cell
 /// keeps the same size.
 final class ComparisonCellView: NSView {
-    private let imageLayer = CALayer()
-    private let staticLayer = StaticLayer()
-    private(set) var isLoading = false {
-        didSet { staticLayer.isAnimating = isLoading }
-    }
-    private var request: ThumbnailRequest?
+    private let slot = ThumbnailSlot()
     private var requestedPixels = 0
-    private(set) var url: URL?
-    private(set) var image: CGImage?
+    var isLoading: Bool { slot.isLoading }
+    var url: URL? { slot.url }
+    var image: CGImage? { slot.image }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        imageLayer.cornerRadius = 4
-        imageLayer.masksToBounds = true
-        imageLayer.backgroundColor = NSColor(white: 1, alpha: 0.06).cgColor
-        imageLayer.borderColor = NSColor.controlAccentColor.cgColor
-        imageLayer.actions = ["contents": NSNull(), "bounds": NSNull(), "position": NSNull(), "borderWidth": NSNull()]
-        imageLayer.addSublayer(staticLayer)
-        layer?.addSublayer(imageLayer)
+        layer?.addSublayer(slot.layer)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
@@ -34,45 +24,26 @@ final class ComparisonCellView: NSView {
 
     override func layout() {
         super.layout()
-        imageLayer.frame = imageRect
-        staticLayer.frame = imageLayer.bounds
+        slot.layout(imageRect)
     }
 
     var isSelected = false {
-        didSet { imageLayer.borderWidth = isSelected ? 3 : 0 }
+        didSet { slot.isSelected = isSelected }
     }
 
     /// Re-requests only for a different file or a larger size, so a resize never re-decodes downward.
     func configure(url: URL?, pixelSize: Int, service: ThumbnailService) {
-        guard url != self.url || pixelSize > requestedPixels else { return }
-        if url != self.url {
-            image = nil
-            imageLayer.contents = nil
-        }
-        request?.cancel()
-        self.url = url
+        guard url != slot.url || pixelSize > requestedPixels else { return }
+        slot.point(at: url)
         requestedPixels = pixelSize
         toolTip = url?.lastPathComponent
-        imageLayer.backgroundColor = NSColor(white: 1, alpha: url == nil ? 0.03 : 0.06).cgColor
-        isLoading = url != nil && image == nil
-        guard let url else { request = nil; return }
-        load(url, service: service)
+        slot.layer.backgroundColor = NSColor(white: 1, alpha: url == nil ? 0.03 : 0.06).cgColor
+        slot.load(pixelSize: pixelSize, service: service)
     }
 
-    /// Asks again for the cell's file, keeping what it shows until the answer lands, so a re-saved
-    /// file swaps in place; an unchanged one is a cache hit.
+    /// Asks again for the cell's file (`ThumbnailSlot.load`).
     func refresh(service: ThumbnailService) {
-        guard let url, requestedPixels > 0 else { return }
-        load(url, service: service)
-    }
-
-    private func load(_ url: URL, service: ThumbnailService) {
-        request?.cancel()
-        request = service.request(url, pixelSize: requestedPixels) { [weak self] result in
-            guard let self, self.url == url else { return }
-            self.isLoading = false
-            if case .success(let image) = result { self.image = image }
-            self.imageLayer.showThumbnail(try? result.get())
-        }
+        guard requestedPixels > 0 else { return }
+        slot.load(pixelSize: requestedPixels, service: service)
     }
 }
