@@ -21,6 +21,55 @@ final class GeometryTests: XCTestCase {
         XCTAssertEqual(v.imageFrame, CGRect(x: 475, y: 350, width: 50, height: 50))
     }
 
+    private let view = CGSize(width: 1000, height: 750)
+    private var phone: Viewport { .fit(imageSize: CGSize(width: 390, height: 844), viewSize: view, backingScale: 2, enlarges: true) }
+
+    func testEnlargedFitFillsTheViewForASmallImage() {
+        XCTAssertEqual(phone.scale, 750 * 2 / 844, accuracy: 1e-9)
+        XCTAssertEqual(phone.imageFrame.height, 750, accuracy: 1e-6)
+        XCTAssertTrue(phone.isFit)
+    }
+
+    func testEnlargedFitStopsAtMaxScale() {
+        let v = Viewport.fit(imageSize: CGSize(width: 10, height: 10), viewSize: view, backingScale: 2, enlarges: true)
+        XCTAssertEqual(v.scale, Viewport.maxScale)
+    }
+
+    func testActualSizeStillReachableBelowAnEnlargedFit() {
+        let v = phone.zoomed(to: 1, about: .zero)
+        XCTAssertEqual(v.scale, 1)
+        XCTAssertFalse(v.isFit)
+    }
+
+    func testCarriedKeepsScaleAndRelativeCentre() {
+        let zoomed = large.zoomed(to: 2, about: CGPoint(x: 250, y: 200))
+        let carried = zoomed.carried(to: CGSize(width: 2000, height: 1500))
+        XCTAssertEqual(carried.scale, zoomed.scale)
+        XCTAssertEqual(carried.center.x / 2000, zoomed.center.x / 4000, accuracy: 1e-9)
+        XCTAssertEqual(carried.center.y / 1500, zoomed.center.y / 3000, accuracy: 1e-9)
+        XCTAssertFalse(carried.isFit)
+    }
+
+    func testCarriedFitStaysFit() {
+        let size = CGSize(width: 300, height: 900)
+        let carried = large.carried(to: size)
+        XCTAssertTrue(carried.isFit)
+        XCTAssertEqual(carried.scale, Viewport.fit(imageSize: size, viewSize: view, backingScale: 2).scale, accuracy: 1e-9)
+    }
+
+    func testCarriedBelowTheNewFitReadsAsFit() {
+        let carried = large.zoomed(to: 0.6, about: .zero).carried(to: CGSize(width: 400, height: 300))
+        XCTAssertEqual(carried.scale, 1)
+        XCTAssertTrue(carried.isFit)
+    }
+
+    func testCarriedKeepsEnlargesThroughResize() {
+        let v = phone.carried(to: CGSize(width: 820, height: 700)).resized(to: CGSize(width: 500, height: 375), backingScale: 2)
+        XCTAssertTrue(v.enlarges)
+        XCTAssertTrue(v.isFit)
+        XCTAssertEqual(v.imageFrame.height, 375, accuracy: 1e-6)
+    }
+
     func testZoomKeepsPointUnderCursor() {
         let p = CGPoint(x: 250, y: 200)
         let before = imagePoint(large, at: p)

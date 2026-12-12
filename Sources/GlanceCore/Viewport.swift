@@ -18,19 +18,25 @@ public struct Viewport: Equatable {
     public private(set) var scale: CGFloat
     public private(set) var center: CGPoint
     public private(set) var isFit: Bool
+    /// Whether fit may go above actual size, up to `maxScale`.
+    public private(set) var enlarges: Bool
 
-    public static func fit(imageSize: CGSize, viewSize: CGSize, backingScale: CGFloat) -> Viewport {
+    public static func fit(imageSize: CGSize, viewSize: CGSize, backingScale: CGFloat, enlarges: Bool = false) -> Viewport {
         var v = Viewport(imageSize: imageSize, viewSize: viewSize, backingScale: backingScale, scale: 1,
-                         center: CGPoint(x: imageSize.width / 2, y: imageSize.height / 2), isFit: true)
+                         center: CGPoint(x: imageSize.width / 2, y: imageSize.height / 2), isFit: true, enlarges: enlarges)
         v.scale = v.fitScale
         return v
     }
 
-    /// The largest scale showing the whole image, never above actual size.
+    /// The largest scale showing the whole image: never above actual size unless `enlarges`, never above `maxScale`.
     public var fitScale: CGFloat {
         guard imageSize.width > 0, imageSize.height > 0 else { return 1 }
-        return min(1, viewSize.width * backingScale / imageSize.width, viewSize.height * backingScale / imageSize.height)
+        return min(enlarges ? Self.maxScale : 1,
+                   viewSize.width * backingScale / imageSize.width, viewSize.height * backingScale / imageSize.height)
     }
+
+    /// The lowest zoom: fit, or actual size when fit enlarges past it.
+    public var minScale: CGFloat { min(fitScale, 1) }
 
     private var pointsPerPixel: CGFloat { scale / backingScale }
 
@@ -48,10 +54,22 @@ public struct Viewport: Equatable {
         return min(onScreen, limit)
     }
 
-    public func fitted() -> Viewport { .fit(imageSize: imageSize, viewSize: viewSize, backingScale: backingScale) }
+    public func fitted() -> Viewport { .fit(imageSize: imageSize, viewSize: viewSize, backingScale: backingScale, enlarges: enlarges) }
+
+    /// This zoom on another image: fit stays fit; otherwise the same scale, within the new image's
+    /// range, centred on the same point as a fraction of the image.
+    public func carried(to newImageSize: CGSize) -> Viewport {
+        var v = Viewport.fit(imageSize: newImageSize, viewSize: viewSize, backingScale: backingScale, enlarges: enlarges)
+        guard !isFit, imageSize.width > 0, imageSize.height > 0 else { return v }
+        let clampedScale = min(Self.maxScale, max(v.minScale, scale))
+        v.scale = clampedScale
+        v.center = CGPoint(x: center.x / imageSize.width * newImageSize.width, y: center.y / imageSize.height * newImageSize.height)
+        v.isFit = abs(clampedScale - v.fitScale) < 1e-6
+        return v.clamped()
+    }
 
     public func zoomed(to newScale: CGFloat, about point: CGPoint) -> Viewport {
-        let clampedScale = min(Self.maxScale, max(fitScale, newScale))
+        let clampedScale = min(Self.maxScale, max(minScale, newScale))
         let k = pointsPerPixel
         let k2 = clampedScale / backingScale
         let dx = point.x - viewSize.width / 2
@@ -76,11 +94,11 @@ public struct Viewport: Equatable {
     }
 
     public func resized(to newViewSize: CGSize, backingScale newBacking: CGFloat) -> Viewport {
-        if isFit { return .fit(imageSize: imageSize, viewSize: newViewSize, backingScale: newBacking) }
+        if isFit { return .fit(imageSize: imageSize, viewSize: newViewSize, backingScale: newBacking, enlarges: enlarges) }
         var v = self
         v.viewSize = newViewSize
         v.backingScale = newBacking
-        v.scale = max(v.scale, v.fitScale)
+        v.scale = max(v.scale, v.minScale)
         return v.clamped()
     }
 
