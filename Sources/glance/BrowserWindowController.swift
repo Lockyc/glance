@@ -134,6 +134,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
 
         // A fixed list is complete from the start, so an empty one reads as empty, not loading.
         if model.scope == .fixed { scanned = true }
+        viewer.fitEnlarges = model.scope == .fixed
         modelChanged(.files)
         startInGrid ? showGrid() : showViewer()
         if model.scope != .fixed { request(.everything) }

@@ -27,7 +27,7 @@ just make-default   # optional, as --make-default above
 
 ## Features
 
-- **The viewer.** Opening a file shows it in its folder; ←/→ step through the rest, wrapping at the ends. Zoom about the cursor with a pinch or ⌘-scroll, and drag a fitted image out to another app.
+- **The viewer.** Opening a file shows it in its folder; ←/→ step through the rest, wrapping at the ends. Zoom about the cursor with a pinch or ⌘-scroll, and drag a fitted image out to another app. The zoom and position stay as you move to the next image, until you press 0. A set or comparison enlarges small images to fill the window.
 - **The grid.** Opening a folder, or dropping one on the Dock icon, opens a full-window thumbnail grid; hovering a tile shows it enlarged. Select several tiles to copy them, show them in Finder or edit them together.
 
   ![glance's thumbnail grid, with the hovered Hourglass Nebula enlarged](docs/screenshots/grid.png)
@@ -74,7 +74,7 @@ just make-default   # optional, as --make-default above
 | Pinch or ⌘-scroll | Zoom about the cursor |
 | Drag, or scroll when zoomed | Pan |
 | Drag when fitted | Drag the image out to another app |
-| Double-click | Toggle fit ↔ actual size |
+| Double-click | Toggle fit ↔ actual size, or twice the fit for an enlarged image |
 
 **Grid**
 

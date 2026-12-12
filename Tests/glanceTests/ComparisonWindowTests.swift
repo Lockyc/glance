@@ -28,7 +28,7 @@ final class ComparisonWindowTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: BrowserWindowController.contextKey)
         dir = FileManager.default.temporaryDirectory.appendingPathComponent("glance-comparison-\(UUID().uuidString)").resolvingSymlinksInPath()
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for name in ["a1", "a2", "b1", "c1", "c2"] { writeTestPNG(to: url(name)) }
+        for name in ["a1", "a2", "b1", "c1", "c2"] { writeTestPNG(to: url(name), width: 400, height: 300) }
         let comparison = Comparison(variants: [
             Variant(label: "a", files: [url("a1"), url("a2")]),
             Variant(label: "b", files: [url("b1")]),
@@ -109,6 +109,34 @@ final class ComparisonWindowTests: XCTestCase {
         XCTAssertEqual(model.current, url("b1"))
         press(down)
         XCTAssertEqual(model.current, url("b1"), "nothing below b1")
+    }
+
+    private func waitFor(_ name: String) -> Bool {
+        let deadline = Date().addingTimeInterval(3)
+        while viewer.shownURL != url(name), Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+        return viewer.shownURL == url(name)
+    }
+
+    func testZoomCarriesAcrossCellsAndFitCarriesToo() throws {
+        press(enter)
+        XCTAssertTrue(waitFor("a1"))
+        XCTAssertEqual(viewer.viewport?.isFit, true)
+        XCTAssertGreaterThan(try XCTUnwrap(viewer.viewport?.scale), 1, "a comparison enlarges a small image to fit")
+        viewer.zoomIn(nil)
+        viewer.zoomIn(nil)
+        let zoomed = try XCTUnwrap(viewer.viewport)
+
+        press(right)
+        XCTAssertTrue(waitFor("b1"))
+        let carried = try XCTUnwrap(viewer.viewport)
+        XCTAssertEqual(carried.scale, zoomed.scale, accuracy: 1e-9)
+        XCTAssertEqual(carried.center.x / carried.imageSize.width, zoomed.center.x / zoomed.imageSize.width, accuracy: 1e-9)
+        XCTAssertFalse(carried.isFit)
+
+        press(key("0", 29))
+        press(left)
+        XCTAssertTrue(waitFor("a1"))
+        XCTAssertEqual(viewer.viewport?.isFit, true)
     }
 
     func testTitleNamesVariantAndRow() throws {

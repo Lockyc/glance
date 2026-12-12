@@ -45,6 +45,37 @@ final class ViewerClickTests: XCTestCase {
         XCTAssertNil(v.dragOutItem(), "a zoomed image pans instead")
     }
 
+    private func decoded(_ name: String, width: Int, height: Int) -> (URL, DecodedImage) {
+        let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        let url = URL(fileURLWithPath: "/x/\(name)")
+        return (url, DecodedImage(url: url, cgImage: ctx.makeImage()!, pixelSize: CGSize(width: width, height: height), isAnimated: false))
+    }
+
+    func testDoubleClickOnAnEnlargedFitDoublesIt() throws {
+        _ = NSApplication.shared
+        let v = ViewerView(frame: NSRect(x: 0, y: 0, width: 1000, height: 750))
+        v.fitEnlarges = true
+        let (url, image) = decoded("small.png", width: 100, height: 100)
+        v.show(.success(image), for: url)
+        let fit = try XCTUnwrap(v.viewport?.fitScale)
+        XCTAssertGreaterThan(fit, 1)
+        v.mouseDown(with: click(1))
+        v.mouseDown(with: click(2))
+        XCTAssertEqual(try XCTUnwrap(v.viewport?.scale), min(Viewport.maxScale, fit * 2), accuracy: 1e-9)
+    }
+
+    func testAFileThatFailsToOpenKeepsTheZoomForTheNext() throws {
+        let v = viewer()
+        v.actualSize(nil)
+        v.show(.failure(.notAnImage), for: URL(fileURLWithPath: "/x/broken.png"))
+        XCTAssertNil(v.viewport)
+        let (url, image) = decoded("next.png", width: 4000, height: 3000)
+        v.show(.success(image), for: url)
+        XCTAssertEqual(v.viewport?.scale, 1)
+        XCTAssertEqual(v.viewport?.isFit, false)
+    }
+
     /// A zoom's pending full-detail request belongs to the image it was made for.
     func testShowingAnotherImageDropsThePendingResolutionRequest() {
         _ = NSApplication.shared

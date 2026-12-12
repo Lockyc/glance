@@ -12,12 +12,19 @@ final class ViewerView: NSView, ZoomActions {
     /// Runs a resolution request once the zoom has settled for 150 ms. Tests run it themselves.
     var afterZoomSettles: (DispatchWorkItem) -> Void = { DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: $0) }
 
+    /// Whether fit enlarges a small image to fill the view: on for a set or comparison.
+    var fitEnlarges = false
+
     private let imageLayer = CALayer()
     private let message = NSTextField(labelWithString: "")
     private(set) var image: DecodedImage?
     /// The file on screen, image or message — `nil` for the empty and loading states.
     private(set) var shownURL: URL?
-    private(set) var viewport: Viewport?
+    private(set) var viewport: Viewport? {
+        didSet { if let viewport { lastViewport = viewport } }
+    }
+    /// The last image's zoom, kept through a message so the next image takes it.
+    private var lastViewport: Viewport?
     private var shownPixels = 0
     private var requestedPixels = 0
     private var animationGeneration = 0
@@ -50,22 +57,21 @@ final class ViewerView: NSView, ZoomActions {
 
     // MARK: Content
 
-    /// A new file fits; the same file re-saved at the same pixel size keeps its zoom and pan, and
-    /// asks again for any extra detail that zoom needs.
+    /// Every image takes the last one's zoom and position (`Viewport.carried(to:)`), and asks again
+    /// for any extra detail that zoom needs; the first one fits.
     func show(_ result: Result<DecodedImage, DecodeError>, for url: URL) {
         stopAnimation()
         resolutionWork?.cancel()
         switch result {
         case .success(let decoded):
-            let kept = url == shownURL ? viewport.flatMap { $0.imageSize == decoded.pixelSize ? $0 : nil } : nil
             image = decoded
             shownPixels = max(decoded.cgImage.width, decoded.cgImage.height)
             requestedPixels = shownPixels
             message.isHidden = true
             imageLayer.isHidden = false
             imageLayer.contents = decoded.cgImage
-            viewport = kept?.resized(to: bounds.size, backingScale: backingScale)
-                ?? .fit(imageSize: decoded.pixelSize, viewSize: bounds.size, backingScale: backingScale)
+            viewport = lastViewport?.carried(to: decoded.pixelSize).resized(to: bounds.size, backingScale: backingScale)
+                ?? .fit(imageSize: decoded.pixelSize, viewSize: bounds.size, backingScale: backingScale, enlarges: fitEnlarges)
             applyViewport()
             if decoded.isAnimated { startAnimation(decoded.url) }
         case .failure:
@@ -220,7 +226,8 @@ final class ViewerView: NSView, ZoomActions {
         if event.clickCount <= 1 { clickSequenceIsOurs = true }
         guard event.clickCount == 2, clickSequenceIsOurs, let viewport else { return }
         let point = convert(event.locationInWindow, from: nil)
-        self.viewport = viewport.isFit ? viewport.zoomed(to: 1, about: point) : viewport.fitted()
+        let closer = viewport.fitScale >= 1 ? viewport.fitScale * 2 : 1
+        self.viewport = viewport.isFit ? viewport.zoomed(to: closer, about: point) : viewport.fitted()
         applyViewport()
     }
 

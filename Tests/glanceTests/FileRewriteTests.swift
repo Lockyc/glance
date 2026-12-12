@@ -63,15 +63,17 @@ final class FileRewriteTests: XCTestCase {
         XCTAssertEqual(viewer.viewport?.scale, zoomed, "a re-save of the same size reset the zoom")
     }
 
-    func testViewerFitsAReSavedFileOfANewSize() throws {
+    func testViewerCarriesTheZoomOntoAReSavedFileOfANewSize() throws {
         let (controller, _) = try folderWindow()
         let viewer = try viewer(controller)
         XCTAssertTrue(spin { viewer.image != nil })
         viewer.zoomIn(nil)
+        let zoomed = viewer.viewport?.scale
 
         writeTestPNG(to: url("b.png"), width: 200, height: 500, color: .white)
         XCTAssertTrue(spin { viewer.viewport?.imageSize == CGSize(width: 200, height: 500) })
-        XCTAssertEqual(viewer.viewport?.isFit, true)
+        XCTAssertEqual(viewer.viewport?.isFit, false)
+        XCTAssertEqual(viewer.viewport?.scale, zoomed)
     }
 
     func testGridTileRedrawsAReSavedFile() throws {

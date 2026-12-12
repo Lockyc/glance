@@ -55,6 +55,20 @@ final class ImageSetTests: XCTestCase {
         XCTAssertEqual(menu.items.map(\.title), ["A set or comparison has no subfolders"])
     }
 
+    func testASetEnlargesASmallImageToFit() throws {
+        writeTestPNG(to: url("small.png"), width: 100, height: 100)
+        let model = FolderModel(folder: dir, files: [url("small.png")], current: nil, scope: .fixed)
+        let cache = FileManager.default.temporaryDirectory.appendingPathComponent("glance-thumbs-\(UUID().uuidString)")
+        let controller = BrowserWindowController(model: model, thumbnails: ThumbnailService(cacheDirectory: cache), startInGrid: false)
+        defer { controller.close() }
+        let viewer = try XCTUnwrap(controller.window?.contentView?.subviews.compactMap { $0 as? ViewerView }.first)
+        let deadline = Date().addingTimeInterval(3)
+        while viewer.viewport == nil, Date() < deadline { spin(0.02) }
+        let viewport = try XCTUnwrap(viewer.viewport)
+        XCTAssertTrue(viewport.isFit)
+        XCTAssertGreaterThan(viewport.scale, 1)
+    }
+
     func testMenuItemDisabledOutsideComparisons() {
         let model = FolderModel(folder: dir, files: [url("a.png")], current: nil, scope: .fixed)
         let cache = FileManager.default.temporaryDirectory.appendingPathComponent("glance-thumbs-\(UUID().uuidString)")
