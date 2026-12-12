@@ -99,6 +99,7 @@ public struct Viewport: Equatable {
         v.viewSize = newViewSize
         v.backingScale = newBacking
         v.scale = max(v.scale, v.minScale)
+        v.isFit = abs(v.scale - v.fitScale) < 1e-6
         return v.clamped()
     }
 

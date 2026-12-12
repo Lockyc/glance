@@ -74,7 +74,7 @@ just make-default   # optional, as --make-default above
 | Pinch or ⌘-scroll | Zoom about the cursor |
 | Drag, or scroll when zoomed | Pan |
 | Drag when fitted | Drag the image out to another app |
-| Double-click | Toggle fit ↔ actual size, or twice the fit for an enlarged image |
+| Double-click | Toggle fit ↔ actual size, or twice the fit when the image already fits at actual size or larger |
 
 **Grid**
 

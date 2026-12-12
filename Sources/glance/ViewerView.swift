@@ -15,7 +15,7 @@ final class ViewerView: NSView, ZoomActions {
     /// Whether fit enlarges a small image to fill the view: on for a set or comparison.
     var fitEnlarges = false
 
-    private let imageLayer = CALayer()
+    let imageLayer = CALayer()
     private let message = NSTextField(labelWithString: "")
     private(set) var image: DecodedImage?
     /// The file on screen, image or message — `nil` for the empty and loading states.
@@ -106,7 +106,8 @@ final class ViewerView: NSView, ZoomActions {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         imageLayer.frame = viewport.imageFrame
-        imageLayer.magnificationFilter = viewport.scale >= 2 ? .nearest : .linear
+        // A zoom of 2× or more shows pixels; an enlarged fit stays smooth.
+        imageLayer.magnificationFilter = viewport.scale >= 2 && !viewport.isFit ? .nearest : .linear
         CATransaction.commit()
 
         let needed = viewport.detailPixels(isVector: image.isVector)
@@ -226,7 +227,7 @@ final class ViewerView: NSView, ZoomActions {
         if event.clickCount <= 1 { clickSequenceIsOurs = true }
         guard event.clickCount == 2, clickSequenceIsOurs, let viewport else { return }
         let point = convert(event.locationInWindow, from: nil)
-        let closer = viewport.fitScale >= 1 ? viewport.fitScale * 2 : 1
+        let closer = viewport.fitScale >= 1 && viewport.fitScale < Viewport.maxScale ? viewport.fitScale * 2 : 1
         self.viewport = viewport.isFit ? viewport.zoomed(to: closer, about: point) : viewport.fitted()
         applyViewport()
     }

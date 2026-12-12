@@ -152,6 +152,32 @@ final class GeometryPropertyTests: XCTestCase {
         }
     }
 
+    /// A zoom, enlarging or not, carried onto another image size.
+    struct Carry {
+        let zoom: Zoom, enlarges: Bool, toWidth: Double, toHeight: Double
+        var viewport: Viewport {
+            Viewport.fit(imageSize: CGSize(width: zoom.imageWidth, height: zoom.imageHeight),
+                         viewSize: CGSize(width: zoom.viewWidth, height: zoom.viewHeight), backingScale: zoom.backing, enlarges: enlarges)
+                .zoomed(by: zoom.factor, about: CGPoint(x: zoom.viewWidth / 2, y: zoom.viewHeight / 2))
+                .carried(to: CGSize(width: toWidth, height: toHeight))
+        }
+    }
+
+    /// A carried zoom stays between the lowest and highest zoom, and reads as fit exactly when it is at the fit scale.
+    func testACarriedZoomStaysInRangeAndKnowsWhenItFits() {
+        let carries = #gen(.double(in: 1...20000), .double(in: 1...20000), .double(in: 50...3000), .double(in: 50...3000),
+                           .double(in: 1...3), .double(in: 0.01...64), .int(in: 0...1), .double(in: 1...20000), .double(in: 1...20000)) {
+            imageWidth, imageHeight, viewWidth, viewHeight, backing, factor, enlarges, toWidth, toHeight in
+            Carry(zoom: Zoom(imageWidth: imageWidth, imageHeight: imageHeight, viewWidth: viewWidth, viewHeight: viewHeight,
+                             backing: backing, factor: factor),
+                  enlarges: enlarges == 1, toWidth: toWidth, toHeight: toHeight)
+        }
+        #exhaust(carries) { carry in
+            let v = carry.viewport
+            return v.scale >= v.minScale - 1e-9 && v.scale <= Viewport.maxScale + 1e-9 && v.isFit == (abs(v.scale - v.fitScale) < 1e-6)
+        }
+    }
+
     struct Window {
         let count: Int, at: Double, radius: Int
         var index: Int { min(count - 1, Int(at * Double(count))) }

@@ -70,6 +70,12 @@ final class GeometryTests: XCTestCase {
         XCTAssertEqual(v.imageFrame.height, 375, accuracy: 1e-6)
     }
 
+    func testResizeThatLiftsAZoomToFitReadsAsFit() {
+        let v = large.zoomed(to: 0.6, about: .zero).resized(to: CGSize(width: 2000, height: 1500), backingScale: 2)
+        XCTAssertEqual(v.scale, 1)
+        XCTAssertTrue(v.isFit)
+    }
+
     func testZoomKeepsPointUnderCursor() {
         let p = CGPoint(x: 250, y: 200)
         let before = imagePoint(large, at: p)

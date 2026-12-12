@@ -65,6 +65,33 @@ final class ViewerClickTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(v.viewport?.scale), min(Viewport.maxScale, fit * 2), accuracy: 1e-9)
     }
 
+    private func enlarged(_ side: Int) -> ViewerView {
+        _ = NSApplication.shared
+        let v = ViewerView(frame: NSRect(x: 0, y: 0, width: 1000, height: 750))
+        v.fitEnlarges = true
+        let (url, image) = decoded("small.png", width: side, height: side)
+        v.show(.success(image), for: url)
+        return v
+    }
+
+    func testDoubleClickOnAFitAtTheZoomLimitGoesToActualSize() {
+        let v = enlarged(10)
+        XCTAssertEqual(v.viewport?.scale, Viewport.maxScale)
+        v.mouseDown(with: click(1))
+        v.mouseDown(with: click(2))
+        XCTAssertEqual(v.viewport?.scale, 1)
+        XCTAssertEqual(v.viewport?.isFit, false)
+    }
+
+    func testAnEnlargedFitDragsOutAndDrawsSmooth() {
+        let v = enlarged(100)
+        XCTAssertGreaterThanOrEqual(v.viewport?.scale ?? 0, 2)
+        XCTAssertNotNil(v.dragOutItem())
+        XCTAssertEqual(v.imageLayer.magnificationFilter, .linear, "an automatic enlargement is smooth")
+        v.zoomIn(nil)
+        XCTAssertEqual(v.imageLayer.magnificationFilter, .nearest, "a zoom of 2× or more shows pixels")
+    }
+
     func testAFileThatFailsToOpenKeepsTheZoomForTheNext() throws {
         let v = viewer()
         v.actualSize(nil)
